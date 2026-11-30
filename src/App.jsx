@@ -473,6 +473,7 @@ export default function App() {
   const [selectedDay, setSelectedDay] = useState(localDateStr(new Date()));
   const [celebration, setCelebration] = useState(null);
   const [heartsKey, setHeartsKey] = useState(0);
+  const [heartsWho, setHeartsWho] = useState(null);
   const [motivation, setMotivation] = useState(null);
   const [motivationPic, setMotivationPic] = useState(ALLEY_PICS[0]);
 
@@ -735,7 +736,7 @@ export default function App() {
     const wkStart = getMondayStr(entry.date);
     const before = computeWeekTotals(history, wkStart), after = computeWeekTotals(updatedHistory, wkStart);
     const k = p => p.toLowerCase();
-    if (before[k(who)] <= before[k(opponent)] && after[k(who)] > after[k(opponent)]) triggerHearts();
+    if (before[k(who)] <= before[k(opponent)] && after[k(who)] > after[k(opponent)]) triggerHearts(who);
 
     saveToCloud(updatedScores, updatedHistory);
     checkBurstPush(who, updatedHistory);
@@ -928,7 +929,9 @@ export default function App() {
     showCelebration(c);
   };
   // Floating hearts burst for win moments (taking the lead)
-  const triggerHearts = () => {
+  // On Karine's logs, mini Martin gives a thumbs-up instead of hearts.
+  const triggerHearts = (who) => {
+    setHeartsWho(who || null);
     setHeartsKey(k => k + 1);
     if (heartsTimerRef.current) clearTimeout(heartsTimerRef.current);
     heartsTimerRef.current = setTimeout(() => setHeartsKey(0), 2500);
@@ -1051,6 +1054,16 @@ export default function App() {
           0% { transform: translateY(0) scale(0.8); opacity: 0; }
           20% { opacity: 1; }
           100% { transform: translateY(-60px) scale(1.2); opacity: 0; }
+        }
+        @keyframes thumbsPop {
+          0% { transform: translateY(40px) scale(0.4); opacity: 0; }
+          18% { transform: translateY(-10px) scale(1.12); opacity: 1; }
+          30% { transform: translateY(0) scale(0.96); }
+          42% { transform: translateY(-6px) scale(1.04) rotate(-4deg); }
+          54% { transform: translateY(0) scale(1) rotate(3deg); }
+          66% { transform: translateY(-4px) rotate(-2deg); }
+          80% { transform: translateY(0) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(-20px) scale(0.9); opacity: 0; }
         }
         @keyframes popIn {
           0% { transform: scale(0.6); opacity: 0; }
@@ -1636,7 +1649,13 @@ export default function App() {
           </div>
         )}
 
-        {heartsKey > 0 && (
+        {heartsKey > 0 && heartsWho === 'Karine' && (
+          <div key={heartsKey} style={{ position: 'fixed', bottom: '90px', left: '50%', transform: 'translateX(-50%)', zIndex: 49, pointerEvents: 'none' }}>
+            <img src="/thumbs-up/martin-thumbs-up.webp" alt="Martin thumbs up" style={{ width: '110px', height: '110px', objectFit: 'cover', borderRadius: '50%', border: '3px solid #db2777', boxShadow: '0 0 20px rgba(219,39,119,0.45)', display: 'block', animation: 'thumbsPop 2.4s ease-out forwards' }} />
+          </div>
+        )}
+
+        {heartsKey > 0 && heartsWho !== 'Karine' && (
           <div key={heartsKey} style={{ position: 'fixed', bottom: '90px', left: '50%', transform: 'translateX(-50%)', zIndex: 49, pointerEvents: 'none' }}>
             {['❤️', '💕', '❤️', '💖', '❤️'].map((h, i) => (
               <span key={i} style={{ display: 'inline-block', fontSize: i % 2 ? '1.2rem' : '1.6rem', margin: '0 4px', animation: `floatHeart 2s ease-out ${i * 0.15}s forwards` }}>{h}</span>
