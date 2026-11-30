@@ -1655,7 +1655,13 @@ export default function App() {
           </div>
         )}
 
-        {heartsKey > 0 && heartsWho !== 'Karine' && (
+        {heartsKey > 0 && heartsWho === 'Martin' && (
+          <div key={heartsKey} style={{ position: 'fixed', bottom: '90px', left: '50%', transform: 'translateX(-50%)', zIndex: 49, pointerEvents: 'none' }}>
+            <img src="/thumbs-up/alley-thumbs-up.webp" alt="Alley thumbs up" style={{ width: '110px', height: '110px', objectFit: 'cover', borderRadius: '50%', border: '3px solid #0284c7', boxShadow: '0 0 20px rgba(2,132,199,0.45)', display: 'block', animation: 'thumbsPop 2.4s ease-out forwards' }} />
+          </div>
+        )}
+
+        {heartsKey > 0 && heartsWho !== 'Karine' && heartsWho !== 'Martin' && (
           <div key={heartsKey} style={{ position: 'fixed', bottom: '90px', left: '50%', transform: 'translateX(-50%)', zIndex: 49, pointerEvents: 'none' }}>
             {['❤️', '💕', '❤️', '💖', '❤️'].map((h, i) => (
               <span key={i} style={{ display: 'inline-block', fontSize: i % 2 ? '1.2rem' : '1.6rem', margin: '0 4px', animation: `floatHeart 2s ease-out ${i * 0.15}s forwards` }}>{h}</span>
