@@ -736,7 +736,8 @@ export default function App() {
     const wkStart = getMondayStr(entry.date);
     const before = computeWeekTotals(history, wkStart), after = computeWeekTotals(updatedHistory, wkStart);
     const k = p => p.toLowerCase();
-    if (before[k(who)] <= before[k(opponent)] && after[k(who)] > after[k(opponent)]) triggerHearts(who);
+    // Every rep entry: mini thumbs-up (Alley for Martin, Martin for Karine).
+    triggerHearts(who);
 
     saveToCloud(updatedScores, updatedHistory);
     checkBurstPush(who, updatedHistory);
