@@ -573,7 +573,7 @@ export default function App() {
   // every time. A mood with no clips falls back to the wave.
   const WELCOME_CLIPS = {
     Martin: {
-      wave: ['/welcome/alley-brunette-wave.mp4'],
+      wave: ['/welcome/alley-blonde-wave.mp4'],
       sad: ['/welcome/alley-brunette-sad.mp4'],
       urgent: ['/welcome/alley-brunette-urgent.mp4'],
       clap: ['/welcome/alley-brunette-clap.mp4']
