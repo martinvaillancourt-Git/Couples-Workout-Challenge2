@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { getFirestore, doc, onSnapshot, setDoc, updateDoc, arrayUnion, arrayRemove, increment } from 'firebase/firestore';
 import Metrics from './Metrics';
 import ForfeitVault from './ForfeitVault.jsx';
 import SpinWheel from './SpinWheel.jsx';
@@ -495,7 +495,8 @@ export default function App() {
         if (snapshot.exists()) {
           const data = snapshot.data();
           if (data.scores) setScores(data.scores);
-          if (data.history) setHistory(data.history);
+          // Newest first: atomic adds land at the end of the stored array.
+          if (data.history) setHistory([...data.history].sort((a, b) => (b.id || 0) - (a.id || 0)));
           if (data.weeklyWins) setWeeklyWins(data.weeklyWins);
           if (data.restDays) setRestDays({ Martin: data.restDays.Martin || [], Karine: data.restDays.Karine || [] });
         } else {
@@ -657,13 +658,23 @@ export default function App() {
     crownedRef.current[lastWeek] = true;
     const entry = { weekStart: lastWeek, winner, martin: totals.martin, karine: totals.karine, forfeit: null, forfeitPaid: false };
     const updatedWins = [...weeklyWins, entry];
-    saveToCloud(scores, history, updatedWins);
+    saveWeeklyWins(updatedWins);
     const opponent = person === 'Martin' ? 'Karine' : 'Martin';
     const msg = winner === 'Tie'
       ? `Weekly Showdown ended in a tie, ${totals.martin}–${totals.karine}!`
       : `${winner} won the Weekly Showdown, ${totals.martin}–${totals.karine}! ${winner === 'Martin' ? 'Karine' : 'Martin'} owes a forfeit 😈 New week starts now, 0–0.`;
     notifyOpponent(opponent, '🏆 Weekly Showdown result', msg, undefined, 'crown');
   }, [history, weeklyWins]);
+
+  // Weekly results only: never rewrite the rep history alongside them.
+  const saveWeeklyWins = async (newWeeklyWins) => {
+    setWeeklyWins(newWeeklyWins);
+    try {
+      await setDoc(challengeDocRef, { weeklyWins: newWeeklyWins }, { merge: true });
+    } catch (err) {
+      console.error('Failed to save weekly results:', err);
+    }
+  };
 
   const saveToCloud = async (newScores, newHistory, newWeeklyWins = weeklyWins) => {
     setScores(newScores);
@@ -739,7 +750,15 @@ export default function App() {
     // Every rep entry: mini thumbs-up (Alley for Martin, Martin for Karine).
     triggerHearts(who);
 
-    saveToCloud(updatedScores, updatedHistory);
+    // Atomic add (2026-12-03): rewriting the whole history let one phone's
+    // stale copy wipe the other player's newest set. Add only this entry
+    // and bump only this player's total, so simultaneous saves can't clash.
+    setScores(updatedScores);
+    setHistory(updatedHistory);
+    updateDoc(challengeDocRef, {
+      history: arrayUnion(entry),
+      [`scores.${who}`]: increment(num)
+    }).catch(err => console.error('Failed to save rep entry:', err));
     checkBurstPush(who, updatedHistory);
     setRepInput('');
   };
@@ -766,7 +785,12 @@ export default function App() {
       ...scores,
       [last.person]: Math.max(0, scores[last.person] - last.reps)
     };
-    saveToCloud(updatedScores, rest);
+    setScores(updatedScores);
+    setHistory(rest);
+    updateDoc(challengeDocRef, {
+      history: arrayRemove(last),
+      [`scores.${last.person}`]: increment(-last.reps)
+    }).catch(err => console.error('Failed to undo entry:', err));
   };
 
   // Scores at the top reset every Monday: they're this week's totals from
@@ -897,7 +921,7 @@ export default function App() {
   // Update one weekly result (set forfeit / mark forfeit paid) and save it
   const updateWeeklyWin = (weekStart, patch) => {
     const updated = weeklyWins.map(w => w.weekStart === weekStart ? { ...w, ...patch } : w);
-    saveToCloud(scores, history, updated);
+    saveWeeklyWins(updated);
   };
 
   // Milestone celebration: when a new trophy is unlocked or a player ranks
