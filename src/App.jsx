@@ -839,6 +839,10 @@ export default function App() {
   const martinWeekWins = weeklyWins.filter(w => w.winner === 'Martin').length;
   const karineWeekWins = weeklyWins.filter(w => w.winner === 'Karine').length;
   const latestWin = weeklyWins.length > 0 ? [...weeklyWins].sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0] : null;
+  // Every unpaid forfeit stays on the home screen until it's marked Paid,
+  // oldest first. If nothing is owed, show the latest week's settled line.
+  const unpaidWeeks = [...weeklyWins].filter(w => w.winner !== 'Tie' && !w.forfeitPaid).sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+  const forfeitWeeks = unpaidWeeks.length > 0 ? unpaidWeeks : (latestWin && latestWin.winner !== 'Tie' ? [latestWin] : []);
 
   // Daily totals for the current week, for the bar chart
   const weekDaily = Array.from({ length: 7 }, (_, i) => {
@@ -1213,8 +1217,8 @@ export default function App() {
               ))}
             </div>
           )}
-          {latestWin && latestWin.winner !== 'Tie' && (
-            <div style={{ marginTop: '10px', borderTop: '1px solid #1e293b', paddingTop: '8px' }}>
+          {forfeitWeeks.map(latestWin => (
+            <div key={latestWin.weekStart} style={{ marginTop: '10px', borderTop: '1px solid #1e293b', paddingTop: '8px' }}>
               <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#f472b6', marginBottom: '6px' }}>💸 Forfeit — week of {fmtShortDate(latestWin.weekStart)}</div>
               {!latestWin.forfeit ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -1240,7 +1244,7 @@ export default function App() {
                 <div style={{ fontSize: '0.82rem', color: '#4ade80', fontWeight: 700 }}>✓ Forfeit settled: {latestWin.forfeit}</div>
               )}
             </div>
-          )}
+          ))}
         </div>
 
         <div style={s.panel}>
@@ -1456,7 +1460,44 @@ export default function App() {
         )}
 
         {tab === 'vault' && (
-          <ForfeitVault db={db} person={person} unlockedFor={vaultUnlockedFor} setUnlockedFor={setVaultUnlockedFor} items={vaultItems} setItems={setVaultItems} s={s} />
+          <>
+            <ForfeitVault db={db} person={person} unlockedFor={vaultUnlockedFor} setUnlockedFor={setVaultUnlockedFor} items={vaultItems} setItems={setVaultItems} s={s} />
+            <div style={s.panel}>
+              <h3 style={{ marginTop: 0, marginBottom: '4px', fontSize: '1.1rem' }}>📜 Forfeit History</h3>
+              <p style={{ color: '#94a3b8', fontSize: '0.82rem', marginBottom: '12px' }}>Every week's result and forfeit. Unpaid ones stay on the home screen until they're marked Paid.</p>
+              {weeklyWins.length === 0 ? (
+                <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>No weekly results yet.</div>
+              ) : [...weeklyWins].sort((a, b) => b.weekStart.localeCompare(a.weekStart)).map(w => {
+                const loser = w.winner === 'Martin' ? 'Karine' : 'Martin';
+                const status = w.winner === 'Tie' ? 'tie' : w.forfeitPaid ? 'paid' : w.forfeit ? 'owed' : 'spin';
+                const colour = { tie: '#94a3b8', paid: '#4ade80', owed: '#f87171', spin: '#fbbf24' }[status];
+                const label = { tie: 'Tie, no forfeit', paid: '✓ Paid', owed: 'Owed', spin: 'Not spun yet' }[status];
+                return (
+                  <div key={w.weekStart} style={{ borderTop: '1px solid #1e293b', padding: '8px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
+                        Week of {fmtShortDate(w.weekStart)} · <strong style={{ color: w.winner === 'Martin' ? '#38bdf8' : w.winner === 'Karine' ? '#f472b6' : '#94a3b8' }}>{w.winner === 'Tie' ? 'Tie' : `${w.winner} won`}</strong> ({w.martin}–{w.karine})
+                      </div>
+                      {w.winner !== 'Tie' && (
+                        <div style={{ fontSize: '0.85rem', color: '#f8fafc', marginTop: '2px', overflowWrap: 'anywhere' }}>
+                          {loser} {w.forfeitPaid ? 'paid' : 'owes'}: {w.forfeit || '—'}
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', flexShrink: 0 }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 800, color: colour }}>{label}</span>
+                      {status === 'owed' && (
+                        <button onClick={() => updateWeeklyWin(w.weekStart, { forfeitPaid: true })} style={{ ...s.smallBtn, color: '#4ade80', borderColor: '#4ade80' }}>✓ Paid</button>
+                      )}
+                      {status === 'paid' && (
+                        <button onClick={() => updateWeeklyWin(w.weekStart, { forfeitPaid: false })} style={{ ...s.smallBtn, color: '#f87171', borderColor: '#f87171' }}>Not paid</button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
 
         {tab === 'goals' && goalsView === 'trophies' && (
