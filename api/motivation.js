@@ -40,6 +40,7 @@ const ONESIGNAL_APP_ID = '59358996-6bd7-4ac5-b9b3-4edf22d8f85e';
 const SITE_URL = 'https://couples-workout-challenge2.vercel.app/';
 
 import { motivationPicFor, pushIconFor as ICON_FOR } from './motivation-pics.js';
+import { runReminderTick, DAILY_TARGET } from './remind.js';
 
 const docUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${DOC_PATH}`;
 
@@ -171,6 +172,14 @@ export default async function handler(req, res) {
     }
   });
   const lastPush = fields.lastMotivationPush?.mapValue?.fields || {};
+  const todayReps = { Martin: 0, Karine: 0 };
+  (fields.history?.arrayValue?.values || []).forEach(v => {
+    const f = v.mapValue?.fields || {};
+    const who = f.person?.stringValue;
+    if ((who === 'Martin' || who === 'Karine') && f.date?.stringValue === today) {
+      todayReps[who] += Number(f.reps?.integerValue || f.reps?.doubleValue || 0);
+    }
+  });
   // Rest days: no motivation or reminder push for a player resting today.
   const restFields = fields.restDays?.mapValue?.fields || {};
   const restFor = p => new Set((restFields[p]?.arrayValue?.values || []).map(v => v.stringValue));
@@ -182,6 +191,10 @@ export default async function handler(req, res) {
     const theirs = totals[p === 'Martin' ? 'Karine' : 'Martin'];
     if (!isBehindByHalf(mine, theirs)) return false;
     if (restingToday[p]) return false;
+    // Since 2026-12-11 the escalating reminders (api/remind.js) cover anyone
+    // under the daily target; the behind-by-half push only goes to players
+    // who already hit it, so nobody gets two pushes at once.
+    if (todayReps[p] < DAILY_TARGET) return false;
     if (!dryRun && lastPush[p]?.stringValue === marker) return false;
     return true;
   });
@@ -214,7 +227,9 @@ export default async function handler(req, res) {
     Martin: entries.some(e => e.person === 'Martin' && e.date === today),
     Karine: entries.some(e => e.person === 'Karine' && e.date === today),
   };
-  const doReminder = slot === '18' || dryRun;
+  // Old 6 PM "no reps yet" reminder: replaced 2026-12-11 by the
+  // escalating reminders in api/remind.js. Kept here switched off.
+  const doReminder = false;
   const alreadyReminded = !dryRun && lastReminder === today;
   const wouldSendReminder = doReminder && !alreadyReminded
     ? ['Martin', 'Karine']
@@ -268,7 +283,7 @@ export default async function handler(req, res) {
     }).catch(() => {});
   }
 
-  if (slot === '18') {
+  if (false) {
     for (const r of wouldSendReminder) {
       const sent = await sendPush(r.person.toLowerCase(), '⏰ No reps logged yet today', r.message, 'reminder');
       results.reminder.push({ person: r.person, sent });
@@ -282,5 +297,7 @@ export default async function handler(req, res) {
     }).catch(() => {});
   }
 
-  return res.status(200).json({ today, slot, totals, sent: results });
+  // Backup trigger for the escalating reminders (deduped per slot).
+  const reminderTick = await runReminderTick().catch(e => ({ error: String(e) }));
+  return res.status(200).json({ today, slot, totals, sent: results, reminderTick });
 }
