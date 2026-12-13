@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import Stars from './Stars.jsx';
 
 // Forfeit wheel: spins over the winner's secret library and lands on one
 // item at random. Slices show numbers only, so the list stays secret even
@@ -36,7 +37,7 @@ export default function SpinWheel({ items, onResult }) {
     if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
     // Give the reveal a few seconds on screen before it's saved and the
     // panel switches to "owes: …".
-    setTimeout(() => onResult(item.text), 3500);
+    setTimeout(() => onResult(item), 3500);
   };
 
   const path = (i) => {
@@ -75,6 +76,8 @@ export default function SpinWheel({ items, onResult }) {
         <div style={{ textAlign: 'center', animation: 'popIn 0.5s ease-out', background: '#111', border: '2px solid #f472b6', borderRadius: '14px', padding: '10px 14px', maxWidth: '92%' }}>
           <div style={{ fontSize: '0.75rem', color: '#f472b6', fontWeight: 800, letterSpacing: '0.05em' }}>THE WHEEL HAS SPOKEN</div>
           <div style={{ fontSize: '1.1rem', color: '#f8fafc', fontWeight: 800, marginTop: '4px' }}>{result.text}</div>
+          <div style={{ marginTop: '6px' }}><Stars value={result.stars || 0} size={38} /></div>
+          <div style={{ fontSize: '0.72rem', color: '#fbbf24', fontWeight: 800, letterSpacing: '0.05em' }}>{result.stars ? `${result.stars} / 5 interest` : 'unrated'}</div>
         </div>
       ) : (
         <button onClick={spin} disabled={spinning}

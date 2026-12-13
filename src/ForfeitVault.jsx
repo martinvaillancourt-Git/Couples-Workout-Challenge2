@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import Stars from './Stars.jsx';
 
 // Secret per-person forfeit library. Each player has their own doc
 // (forfeitVaults/martin, forfeitVaults/karine), locked behind a 4-digit PIN
@@ -21,6 +22,7 @@ export default function ForfeitVault({ db, person, unlockedFor, setUnlockedFor, 
   const [pin2, setPin2] = useState('');
   const [error, setError] = useState('');
   const [newItem, setNewItem] = useState('');
+  const [newStars, setNewStars] = useState(0);
   const [editId, setEditId] = useState(null);
   const [editText, setEditText] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -73,12 +75,13 @@ export default function ForfeitVault({ db, person, unlockedFor, setUnlockedFor, 
   const addItem = async () => {
     const t = newItem.trim();
     if (!t) return;
-    const next = [...(vault.items || []), { id: Date.now(), text: t.slice(0, 200) }];
-    setNewItem('');
+    const next = [...(vault.items || []), { id: Date.now(), text: t.slice(0, 200), stars: newStars }];
+    setNewItem(''); setNewStars(0);
     await save(next);
   };
 
   const removeItem = async (id) => save((vault.items || []).filter(i => i.id !== id));
+  const setStars = async (id, stars) => save((vault.items || []).map(i => i.id === id ? { ...i, stars } : i));
   const saveEdit = async () => {
     const t = editText.trim();
     if (!t) return;
@@ -99,7 +102,7 @@ export default function ForfeitVault({ db, person, unlockedFor, setUnlockedFor, 
     <div style={s.panel}>
       <h3 style={{ marginTop: 0, marginBottom: '4px', fontSize: '1.1rem' }}>🔒 {person}'s Secret Forfeits</h3>
       <p style={{ color: '#94a3b8', fontSize: '0.82rem', marginBottom: '14px' }}>
-        Your private library of forfeits. Only you can open it with your PIN. When you win a week, pick from it in the Weekly Showdown, and only the one you choose gets revealed.
+        Your private library of forfeits. Only you can open it with your PIN. Rate each one 1–5 stars for interest. When you win a week, the wheel picks from it and only the winner gets revealed — then it's set aside until every forfeit has had a turn.
       </p>
 
       {!loaded && <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>Connecting…</div>}
@@ -144,11 +147,16 @@ export default function ForfeitVault({ db, person, unlockedFor, setUnlockedFor, 
             />
             <button onClick={addItem} style={{ ...s.primaryBtn, background: accent, padding: '8px 14px' }}>Add</button>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Interest:</span>
+            <Stars value={newStars} size={22} onChange={setNewStars} />
+            {newStars === 0 && <span style={{ fontSize: '0.72rem', color: '#64748b' }}>unrated</span>}
+          </div>
           {(vault.items || []).length === 0 && (
             <div style={{ fontSize: '0.82rem', color: '#64748b', textAlign: 'center', padding: '10px' }}>Nothing here yet. Add your first one 😏</div>
           )}
           {(vault.items || []).map(i => (
-            <div key={i.id} style={{ background: '#000000', border: '1px solid #1e293b', borderRadius: '10px', padding: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div key={i.id} style={{ background: '#000000', border: '1px solid #1e293b', borderRadius: '10px', padding: '10px', display: 'flex', alignItems: 'center', gap: '8px', opacity: i.used ? 0.55 : 1 }}>
               {editId === i.id ? (
                 <>
                   <input type="text" value={editText} maxLength={200} onChange={e => setEditText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveEdit(); }} style={s.input} />
@@ -156,7 +164,13 @@ export default function ForfeitVault({ db, person, unlockedFor, setUnlockedFor, 
                 </>
               ) : (
                 <>
-                  <span style={{ flex: 1, fontSize: '0.88rem', color: '#f8fafc' }}>{i.text}</span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: '0.88rem', color: '#f8fafc' }}>{i.text}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                      <Stars value={i.stars || 0} size={18} onChange={(n) => setStars(i.id, n)} />
+                      {i.used && <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#fbbf24' }}>set aside</span>}
+                    </span>
+                  </span>
                   <button onClick={() => { setEditId(i.id); setEditText(i.text); }} style={s.smallBtn}>Edit</button>
                   <button onClick={() => removeItem(i.id)} style={{ ...s.smallBtn, color: '#f87171', borderColor: '#f87171' }}>✕</button>
                 </>

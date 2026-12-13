@@ -4,6 +4,7 @@ import { getFirestore, doc, onSnapshot, setDoc, updateDoc, arrayUnion, arrayRemo
 import Metrics from './Metrics';
 import ForfeitVault from './ForfeitVault.jsx';
 import SpinWheel from './SpinWheel.jsx';
+import Stars from './Stars.jsx';
 import { initOneSignal, enableNotifications, setActivePlayer, notifyOpponent, isOneSignalConfigured } from './onesignal.js';
 
 // ⬇️ MAKE SURE YOUR CONFIG VALUES ARE HERE ⬇️
@@ -928,6 +929,28 @@ export default function App() {
     saveWeeklyWins(updated);
   };
 
+  // Forfeit wheel pool: set-aside (already spun) forfeits stay out until
+  // every forfeit in the library has had a turn. When all are used, the
+  // cycle resets — the whole library is back in play, and the reset is
+  // written to the vault when the next spin lands.
+  const unusedVaultItems = vaultItems.filter(i => !i.used);
+  const wheelItems = unusedVaultItems.length > 0 ? unusedVaultItems : vaultItems;
+  const wheelCycleReset = vaultItems.length > 0 && unusedVaultItems.length === 0;
+
+  // A spin landed: save the forfeit (with its star rating) on the week,
+  // and mark that library item used so it's set aside until the cycle
+  // is exhausted. Both writes happen together, at the same point the
+  // forfeit has always been saved (after the 3.5s reveal).
+  const handleForfeitResult = (weekStart, item) => {
+    updateWeeklyWin(weekStart, { forfeit: item.text, forfeitStars: item.stars || 0 });
+    const base = wheelCycleReset
+      ? vaultItems.map(i => { const { used, usedAt, ...rest } = i; return rest; })
+      : vaultItems;
+    const next = base.map(i => i.id === item.id ? { ...i, used: true, usedAt: Date.now() } : i);
+    setVaultItems(next);
+    setDoc(doc(db, 'forfeitVaults', person.toLowerCase()), { items: next }, { merge: true }).catch(() => {});
+  };
+
   // Milestone celebration: when a new trophy is unlocked or a player ranks
   // up, a picture pops up for a few seconds — Alley for Martin, Johnny
   // Depp for Karine. Fires for milestones earned on this phone or synced
@@ -1230,18 +1253,18 @@ export default function App() {
                     <button onClick={() => setTab('vault')} style={{ ...s.primaryBtn, background: '#db2777', fontSize: '0.85rem', padding: '8px 12px' }}>Add forfeits to your secret library first</button>
                   ) : (
                     <>
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Spin to pick {latestWin.winner === 'Martin' ? "Karine's" : "Martin's"} forfeit from your secret library. One spin, no do-overs.</div>
-                      <SpinWheel items={vaultItems} onResult={(f) => updateWeeklyWin(latestWin.weekStart, { forfeit: f })} />
+                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Spin to pick {latestWin.winner === 'Martin' ? "Karine's" : "Martin's"} forfeit from your secret library. One spin, no do-overs. {wheelCycleReset ? 'Every forfeit has had a turn — the whole library is back in play.' : `${wheelItems.length} of ${vaultItems.length} still in play; spun ones are set aside until all have had a turn.`}</div>
+                      <SpinWheel items={wheelItems} onResult={(item) => handleForfeitResult(latestWin.weekStart, item)} />
                     </>
                   )}
                 </div>
               ) : !latestWin.forfeitPaid ? (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>{latestWin.winner === 'Martin' ? 'Karine' : 'Martin'} owes: <strong style={{ color: '#f8fafc' }}>{latestWin.forfeit}</strong></span>
+                  <span style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>{latestWin.winner === 'Martin' ? 'Karine' : 'Martin'} owes: <strong style={{ color: '#f8fafc' }}>{latestWin.forfeit}</strong>{latestWin.forfeitStars > 0 && <> <Stars value={latestWin.forfeitStars} size={16} /></>}</span>
                   <button onClick={() => updateWeeklyWin(latestWin.weekStart, { forfeitPaid: true })} style={{ ...s.smallBtn, color: '#4ade80', borderColor: '#4ade80' }}>✓ Paid</button>
                 </div>
               ) : (
-                <div style={{ fontSize: '0.82rem', color: '#4ade80', fontWeight: 700 }}>✓ Forfeit settled: {latestWin.forfeit}</div>
+                <div style={{ fontSize: '0.82rem', color: '#4ade80', fontWeight: 700 }}>✓ Forfeit settled: {latestWin.forfeit}{latestWin.forfeitStars > 0 && <> <Stars value={latestWin.forfeitStars} size={16} /></>}</div>
               )}
             </div>
           ))}
@@ -1480,7 +1503,7 @@ export default function App() {
                       </div>
                       {w.winner !== 'Tie' && (
                         <div style={{ fontSize: '0.85rem', color: '#f8fafc', marginTop: '2px', overflowWrap: 'anywhere' }}>
-                          {loser} {w.forfeitPaid ? 'paid' : 'owes'}: {w.forfeit || '—'}
+                          {loser} {w.forfeitPaid ? 'paid' : 'owes'}: {w.forfeit || '—'}{w.forfeitStars > 0 && <> <Stars value={w.forfeitStars} size={15} /></>}
                         </div>
                       )}
                     </div>
