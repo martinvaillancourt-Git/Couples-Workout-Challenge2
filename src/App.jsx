@@ -116,170 +116,32 @@ const KARINE_MOTIVATION_LINES = [
   "The week won't win itself. Log something.",
 ];
 
-// Alley's rotating pictures for the motivation pop-up (64 total)
-const ALLEY_PICS = [
-  '/alley-pics/alley-01b.webp',
-  '/alley-pics/alley-02b.webp',
-  '/alley-pics/alley-03b.webp',
-  '/alley-pics/alley-04b.webp',
-  '/alley-pics/alley-06b.webp',
-  '/alley-pics/alley-07b.webp',
-  '/alley-pics/alley-08b.webp',
-  '/alley-pics/alley-09b.webp',
-  '/alley-pics/alley-10.webp',
-  '/alley-pics/alley-11b.webp',
-  '/alley-pics/alley-12b.webp',
-  '/alley-pics/alley-13.webp',
-  '/alley-pics/alley-14b.webp',
-  '/alley-pics/alley-15.webp',
-  '/alley-pics/alley-16c.webp',
-  '/alley-pics/alley-17.webp',
-  '/alley-pics/alley-18.webp',
-  '/alley-pics/alley-19.webp',
-  '/alley-pics/alley-20.webp',
-  '/alley-pics/alley-21.webp',
-  '/alley-pics/alley-22.webp',
-  '/alley-pics/alley-23.webp',
-  '/alley-pics/alley-24.webp',
-  '/alley-pics/alley-25.webp',
-  '/alley-pics/alley-27.webp',
-  '/alley-pics/alley-28.webp',
-  '/alley-pics/alley-30.webp',
-  '/alley-pics/alley-31.webp',
-  '/alley-pics/alley-32.webp',
-  '/alley-pics/alley-33.webp',
-  '/alley-pics/alley-34b.webp',
-  '/alley-pics/alley-35.webp',
-  '/alley-pics/alley-36.webp',
-  '/alley-pics/alley-37.webp',
-  '/alley-pics/alley-38.webp',
-  '/alley-pics/alley-39.webp',
-  '/alley-pics/alley-40.webp',
-  '/alley-pics/alley-41.webp',
-  '/alley-pics/alley-43.webp',
-  '/alley-pics/alley-44.webp',
-  '/alley-pics/alley-45.webp',
-  '/alley-pics/alley-47.webp',
-  '/alley-pics/alley-48.webp',
-  '/alley-pics/alley-50.webp',
-  '/alley-pics/alley-51.webp',
-  '/alley-pics/alley-52.webp',
-  '/alley-pics/alley-53.webp',
-  '/alley-pics/alley-54.webp',
-  '/alley-pics/alley-56.webp',
-  '/alley-pics/alley-57.webp',
-  '/alley-pics/alley-59.webp',
-  '/alley-pics/alley-61.webp',
-  '/alley-pics/alley-62.webp',
-  '/alley-pics/alley-64.webp',
-  '/alley-pics/alley-65e.webp',
-  '/alley-pics/alley-66d.webp',
-  '/alley-pics/alley-68e.webp',
-  '/alley-pics/alley-69e.webp',
-  '/alley-pics/alley-70e.webp',
-  '/alley-pics/alley-71b.webp',
-  '/alley-pics/alley-72e.webp',
-  '/alley-pics/alley-73f.webp',
-  '/alley-pics/alley-74f.webp',
-  '/alley-pics/alley-75f.webp',
-  '/alley-pics/alley-81.webp',
-  '/alley-pics/alley-82.webp',
-  '/alley-pics/alley-83.webp',
-  '/alley-pics/alley-84.webp',
-  '/alley-pics/alley-85.webp',
-  '/alley-pics/alley-86.webp',
-  '/alley-pics/alley-87b.webp',
-  '/alley-pics/alley-88b.webp',
-  '/alley-pics/alley-89.webp',
-  '/alley-pics/alley-90.webp',
-  '/alley-pics/alley-91.webp',
-  '/alley-pics/alley-92.webp',
-  '/alley-pics/alley-93.webp',
-  '/alley-pics/alley-94.webp',
-  '/alley-pics/alley-95.webp',
-  '/alley-pics/alley-96.webp',
-  '/alley-pics/alley-97b.webp',
-  '/alley-pics/alley-98.webp',
-  '/alley-pics/alley-99b.webp',
-  '/alley-pics/alley-100b.webp',
-  '/alley-pics/alley-101.webp',
-  '/alley-pics/alley-103.webp',
-  '/alley-pics/alley-104.webp',
-  '/alley-pics/alley-105.webp',
-  '/alley-pics/alley-106.webp',
-  '/alley-pics/alley-107.webp',
-  '/alley-pics/alley-108.webp',
-  '/alley-pics/alley-109.webp',
-  '/alley-pics/alley-110.webp',
-  '/alley-pics/alley-111.webp',
-  '/alley-pics/alley-112.webp',
-  '/alley-pics/alley-113.webp',
-  '/alley-pics/alley-114.webp',
-  '/alley-pics/alley-115.webp',
-  '/alley-pics/alley-116.webp',
-  '/alley-pics/alley-117.webp',
-  '/alley-pics/alley-119.webp',
-  '/alley-pics/alley-120.webp',
-  '/alley-pics/alley-121.webp',
-  '/alley-pics/alley-122.webp',
-  '/alley-pics/alley-123.webp',
-  '/alley-pics/alley-124.webp',
-  '/alley-pics/alley-129b.webp',
-  '/alley-pics/alley-130b.webp',
-  '/alley-pics/alley-131b.webp',
-  '/alley-pics/alley-133b.webp',
-  '/alley-pics/alley-134b.webp',
-  '/alley-pics/alley-135b.webp',
-  '/alley-pics/alley-136b.webp',
-  '/alley-pics/alley-137.webp',
-  '/alley-pics/alley-138.webp',
-  '/alley-pics/alley-139.webp',
-  '/alley-pics/alley-140.webp',
-  '/alley-pics/alley-141.webp',
-  '/alley-pics/alley-142.webp',
-  '/alley-pics/alley-145.webp',
-  '/alley-pics/alley-146.webp',
-  '/alley-pics/alley-147.webp',
-  '/alley-pics/alley-148.webp',
-  '/alley-pics/alley-149.webp',
-  '/alley-pics/alley-150.webp',
-  '/alley-pics/alley-151.webp',
-  '/alley-pics/alley-152.webp',
-  '/alley-pics/alley-153.webp',
-  '/alley-pics/alley-154.webp',
-  '/alley-pics/alley-155.webp',
-  '/alley-pics/alley-156.webp',
-  '/alley-pics/alley-158.webp',
-  '/alley-pics/alley-159.webp',
-  '/alley-pics/alley-160.webp',
-  '/alley-pics/alley-161.webp',
-  '/alley-pics/alley-162.webp',
-  '/alley-pics/alley-163.webp',
-  '/alley-pics/alley-164.webp',
-  '/alley-pics/alley-166.webp',
-  '/alley-pics/alley-168.webp',
-  '/alley-pics/alley-169.webp',
-  '/alley-pics/alley-170.webp',
-  '/alley-pics/alley-171.webp',
-  '/alley-pics/alley-172.webp',
-  '/alley-pics/alley-173.webp',
-  '/alley-pics/alley-174.webp',
-  '/alley-pics/alley-175.webp',
-  '/alley-pics/alley-176.webp',
-  '/alley-pics/alley-177.webp',
-  '/alley-pics/alley-178.webp',
-  '/alley-pics/alley-179.webp',
-  '/alley-pics/alley-180.webp',
-  '/alley-pics/alley-181.webp',
-  '/alley-pics/alley-182.webp',
-  '/alley-pics/alley-183.webp',
-  '/alley-pics/alley-184.webp',
-  '/alley-pics/alley-185.webp',
-  '/alley-pics/alley-186.webp',
-  '/alley-pics/alley-187.webp',
-  '/alley-pics/alley-188.webp',
-  '/alley-pics/alley-189.webp',
-  '/alley-pics/alley-190.webp',
+// Belle, Alley and Jade (approved 8+ girl-sync set, 2026-12-13) —
+// Martin's rotating pictures for motivation and celebrations.
+const GIRL_PICS = [
+  '/girl-sync/belle-wave-20261213.webp',
+  '/girl-sync/belle-sad-20261213.webp',
+  '/girl-sync/belle-urgent-20261213.webp',
+  '/girl-sync/belle-clap-20261213.webp',
+  '/girl-sync/belle-thumbs-up-20261213.webp',
+  '/girl-sync/belle-icon-20261213.webp',
+  '/girl-sync/alley-wave-20261213.webp',
+  '/girl-sync/alley-sad-20261213.webp',
+  '/girl-sync/alley-urgent-20261213.webp',
+  '/girl-sync/alley-clap-20261213.webp',
+  '/girl-sync/alley-thumbs-up-20261213.webp',
+  '/girl-sync/alley-icon-20261213.webp',
+  '/girl-sync/jade-wave-20261213.webp',
+  '/girl-sync/jade-sad-20261213.webp',
+  '/girl-sync/jade-urgent-20261213.webp',
+  '/girl-sync/jade-clap-20261213.webp',
+  '/girl-sync/jade-thumbs-up-20261213.webp',
+  '/girl-sync/jade-icon-20261213.webp',
+];
+const GIRL_THUMBS = [
+  '/girl-sync/belle-thumbs-up-20261213.webp',
+  '/girl-sync/alley-thumbs-up-20261213.webp',
+  '/girl-sync/jade-thumbs-up-20261213.webp',
 ];
 
 // Martin's pictures for Karine's motivation pop-up (Karine asked for Martin instead of Johnny Depp, 2026-11-23)
@@ -476,7 +338,7 @@ export default function App() {
   const [heartsKey, setHeartsKey] = useState(0);
   const [heartsWho, setHeartsWho] = useState(null);
   const [motivation, setMotivation] = useState(null);
-  const [motivationPic, setMotivationPic] = useState(ALLEY_PICS[0]);
+  const [motivationPic, setMotivationPic] = useState(GIRL_PICS[0]);
 
   // Real-time cloud sync with a 3-second connection timeout fallback
   useEffect(() => {
@@ -563,22 +425,22 @@ export default function App() {
     if (notifState === 'on') setActivePlayer(person);
   }, [person, notifState]);
 
-  // Welcome splash: the Active Logger's character (Alley for Martin,
-  // Martin for Karine) appears full screen when the app opens, with
+  // Welcome splash: the Active Logger's character (Belle/Alley/Jade pictures for Martin,
+  // Martin clips for Karine) appears full screen when the app opens, with
   // an expression that matches the reps. Twice a day at most — first open
   // of the day, and first open after 6 PM. The mood waits for the cloud
   // data: before sync, scores are 0/0 and everyone would look "at zero".
   // Moods: sad = nothing logged today, and only after 3 PM (in the
   // morning zero is normal, nobody has logged yet); urgent = behind on
-  // totals; clap = ahead on totals; wave = tied. Each mood has up to two
-  // clips and the app picks one at random, so it isn't the same clip
-  // every time. A mood with no clips falls back to the wave.
+  // totals; clap = ahead on totals; wave = tied. Martin's moods hold the three approved girl pictures
+  // (pictures only for now; animations throttled later) and the app
+  // picks one at random. Karine's moods keep Martin's clips.
   const WELCOME_CLIPS = {
     Martin: {
-      wave: ['/welcome/alley-blonde-wave.mp4'],
-      sad: ['/welcome/alley-brunette-sad.mp4'],
-      urgent: ['/welcome/alley-brunette-urgent.mp4'],
-      clap: ['/welcome/alley-brunette-clap.mp4']
+      wave: ['/girl-sync/belle-wave-20261213.webp', '/girl-sync/alley-wave-20261213.webp', '/girl-sync/jade-wave-20261213.webp'],
+      sad: ['/girl-sync/belle-sad-20261213.webp', '/girl-sync/alley-sad-20261213.webp', '/girl-sync/jade-sad-20261213.webp'],
+      urgent: ['/girl-sync/belle-urgent-20261213.webp', '/girl-sync/alley-urgent-20261213.webp', '/girl-sync/jade-urgent-20261213.webp'],
+      clap: ['/girl-sync/belle-clap-20261213.webp', '/girl-sync/alley-clap-20261213.webp', '/girl-sync/jade-clap-20261213.webp']
     },
     Karine: {
       wave: ['/welcome/martin-wave.mp4'],
@@ -601,11 +463,10 @@ export default function App() {
       clap: ["You're in front — keep the crown!", "Big winner energy. Don't let up!"]
     }
   };
-  // Clip pool: the app fetches public/welcome/manifest.json at startup
-  // so new animations join the rotation without a code change. The
-  // built-in map above is the fallback if the fetch fails. A daily job
-  // animates new rotation pictures (up to 6 a day), names each clip
-  // <pic>-anim.mp4, and adds it to the manifest under the mood it fits.
+  // Welcome pool: the app fetches public/welcome/manifest.json at
+  // startup so the rotation can change without a code change. The
+  // built-in map above is the fallback if the fetch fails. Entries may
+  // be pictures (.webp) or clips (.mp4); the splash renders either.
   const [clipPool, setClipPool] = useState(WELCOME_CLIPS);
   useEffect(() => {
     fetch('/welcome/manifest.json', { cache: 'no-store' })
@@ -637,11 +498,11 @@ export default function App() {
     else if (mine < theirs) mood = 'urgent';
     else if (mine > theirs) mood = 'clap';
     const clips = (clipPool[person] || clipPool.Martin)[mood] || [];
-    const video = clips.length > 0
+    const media = clips.length > 0
       ? clips[Math.floor(Math.random() * clips.length)]
       : (clipPool[person] || clipPool.Martin).wave[0];
     const lines = (WELCOME_LINES[person] || WELCOME_LINES.Martin)[mood] || [];
-    setWelcome({ video, line: lines[Math.floor(Math.random() * lines.length)] });
+    setWelcome({ media, line: lines[Math.floor(Math.random() * lines.length)] });
   }, [syncReady, clipPool]);
 
   // Crown last week's showdown winner the first time the app opens after
@@ -748,7 +609,7 @@ export default function App() {
     const wkStart = getMondayStr(entry.date);
     const before = computeWeekTotals(history, wkStart), after = computeWeekTotals(updatedHistory, wkStart);
     const k = p => p.toLowerCase();
-    // Every rep entry: mini thumbs-up (Alley for Martin, Martin for Karine).
+    // Every rep entry: mini thumbs-up (Belle/Alley/Jade for Martin, Martin for Karine).
     triggerHearts(who);
 
     // Atomic add (2026-12-03): rewriting the whole history let one phone's
@@ -961,7 +822,7 @@ export default function App() {
   const heartsTimerRef = useRef(null);
   // Random picture for a celebration: Alley for Martin, Martin for Karine
   const celebrationPic = (who) => {
-    const pics = who === 'Martin' ? ALLEY_PICS : MARTIN_PICS;
+    const pics = who === 'Martin' ? GIRL_PICS : MARTIN_PICS;
     return pics[Math.floor(Math.random() * pics.length)];
   };
   const showCelebration = (c) => {
@@ -993,10 +854,10 @@ export default function App() {
   // (their total is less than half of the opponent's).
   const isBehindByHalf = (mine, theirs) => theirs > 0 && mine < theirs / 2;
 
-  // Alley pops up for Martin; Martin pops up for Karine
+  // A girl pops up for Martin; Martin pops up for Karine
   const showMotivation = () => {
     setMotivation(MOTIVATION_LINES[Math.floor(Math.random() * MOTIVATION_LINES.length)]);
-    setMotivationPic(ALLEY_PICS[Math.floor(Math.random() * ALLEY_PICS.length)]);
+    setMotivationPic(GIRL_PICS[Math.floor(Math.random() * GIRL_PICS.length)]);
   };
   const showKarineMotivation = () => {
     setMotivation(KARINE_MOTIVATION_LINES[Math.floor(Math.random() * KARINE_MOTIVATION_LINES.length)]);
@@ -1068,7 +929,11 @@ export default function App() {
     <div style={s.page}>
       {welcome && (
         <div onClick={() => setWelcome(null)} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#000', cursor: 'pointer' }}>
-          <video src={welcome.video} autoPlay muted loop playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          {welcome.media.endsWith('.mp4') ? (
+            <video src={welcome.media} autoPlay muted loop playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          ) : (
+            <img src={welcome.media} alt="Welcome" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          )}
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: '9%', textAlign: 'center', padding: '0 24px', textShadow: '0 2px 12px #000, 0 0 4px #000' }}>
             <div style={{ fontSize: '1.35rem', fontWeight: 800, lineHeight: 1.3 }}>{welcome.line}</div>
             <div style={{ marginTop: '12px', fontSize: '0.9rem', color: '#94a3b8' }}>Tap anywhere to continue</div>
@@ -1746,7 +1611,7 @@ export default function App() {
 
         {heartsKey > 0 && heartsWho === 'Martin' && (
           <div key={heartsKey} style={{ position: 'fixed', bottom: '90px', left: '50%', transform: 'translateX(-50%)', zIndex: 49, pointerEvents: 'none' }}>
-            <img src="/thumbs-up/alley-thumbs-up.webp" alt="Alley thumbs up" style={{ width: '110px', height: '110px', objectFit: 'cover', borderRadius: '50%', border: '3px solid #0284c7', boxShadow: '0 0 20px rgba(2,132,199,0.45)', display: 'block', animation: 'thumbsPop 2.4s ease-out forwards' }} />
+            <img src={GIRL_THUMBS[heartsKey % GIRL_THUMBS.length]} alt="Thumbs up" style={{ width: '110px', height: '110px', objectFit: 'cover', borderRadius: '50%', border: '3px solid #0284c7', boxShadow: '0 0 20px rgba(2,132,199,0.45)', display: 'block', animation: 'thumbsPop 2.4s ease-out forwards' }} />
           </div>
         )}
 
@@ -1761,7 +1626,7 @@ export default function App() {
         {motivation && (
           <div onClick={() => setMotivation(null)} style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'linear-gradient(180deg, rgba(9,13,22,0.97), rgba(30,27,75,0.97))', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center', cursor: 'pointer' }}>
             <img src={motivationPic} alt="Motivation" style={{ width: 'min(72vw, 320px)', height: 'min(72vw, 320px)', objectFit: 'cover', borderRadius: '50%', border: '4px solid #fbbf24', boxShadow: '0 0 60px rgba(251,191,36,0.35)', marginBottom: '20px', animation: 'popIn 0.4s ease-out' }} />
-            <div style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '2px', color: '#fbbf24', textTransform: 'uppercase', marginBottom: '8px' }}>Alley says</div>
+            <div style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '2px', color: '#fbbf24', textTransform: 'uppercase', marginBottom: '8px' }}>For you</div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, lineHeight: 1.4, maxWidth: '420px', marginBottom: '24px' }}>{motivation}</div>
             <button onClick={() => setMotivation(null)} style={{ background: '#0284c7', color: '#fff', border: 'none', borderRadius: '99px', padding: '12px 28px', fontSize: '1rem', fontWeight: 800, cursor: 'pointer' }}>Let's go! 💪</button>
             <div style={{ marginTop: '14px', fontSize: '0.75rem', color: '#94a3b8' }}>Tap anywhere to close</div>

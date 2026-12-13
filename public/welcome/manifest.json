@@ -15,16 +15,24 @@
   },
   "Martin": {
     "wave": [
-      "/welcome/alley-brunette-wave.mp4"
+      "/girl-sync/belle-wave-20261213.webp",
+      "/girl-sync/alley-wave-20261213.webp",
+      "/girl-sync/jade-wave-20261213.webp"
     ],
     "sad": [
-      "/welcome/alley-brunette-sad.mp4"
+      "/girl-sync/belle-sad-20261213.webp",
+      "/girl-sync/alley-sad-20261213.webp",
+      "/girl-sync/jade-sad-20261213.webp"
     ],
     "urgent": [
-      "/welcome/alley-brunette-urgent.mp4"
+      "/girl-sync/belle-urgent-20261213.webp",
+      "/girl-sync/alley-urgent-20261213.webp",
+      "/girl-sync/jade-urgent-20261213.webp"
     ],
     "clap": [
-      "/welcome/alley-brunette-clap.mp4"
+      "/girl-sync/belle-clap-20261213.webp",
+      "/girl-sync/alley-clap-20261213.webp",
+      "/girl-sync/jade-clap-20261213.webp"
     ]
   }
 }
