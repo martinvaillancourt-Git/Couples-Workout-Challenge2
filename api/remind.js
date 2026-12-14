@@ -17,6 +17,7 @@
 // never sends outside the schedule. ?dryRun=1 reports without sending.
 
 import { motivationPicFor, pushIconFor } from './motivation-pics.js';
+import { runClipDropTick } from './clipdrop.js';
 
 const FIREBASE_API_KEY = 'AIzaSyDHDC1i4szCTjII6s6WS2ejt1kCr9hoH_Y';
 const PROJECT_ID = 'couples-reps-arena';
@@ -130,10 +131,17 @@ export async function runReminderTick({ dryRun = false, now = new Date() } = {})
   });
 
   const result = { date: t.date, time: `${pad(t.hour)}:${pad(t.minute)}`, slot: slotKey, todayReps, plan };
-  if (dryRun || slot === null) return result;
+  // The same 5-minute hook tick also drives the random clip drops
+  // (Martin only, api/clipdrop.js) — no extra cron needed. It reuses
+  // the fields already read here and dedupes its own slots.
+  const finish = async (out) => {
+    out.clipDrop = await runClipDropTick({ dryRun, now, fields }).catch(e => ({ error: String(e) }));
+    return out;
+  };
+  if (dryRun || slot === null) return finish(result);
   const toSend = plan.filter(x => !x.skip);
-  if (!toSend.length) return result;
-  if (!process.env.ONESIGNAL_REST_API_KEY) return { ...result, error: 'Push not configured on server', status: 500 };
+  if (!toSend.length) return finish(result);
+  if (!process.env.ONESIGNAL_REST_API_KEY) return finish({ ...result, error: 'Push not configured on server', status: 500 });
 
   // Record the slot FIRST so overlapping calls can't double-send.
   const newFields = {};
@@ -146,7 +154,7 @@ export async function runReminderTick({ dryRun = false, now = new Date() } = {})
   }).catch(() => {});
   result.sent = [];
   for (const x of toSend) result.sent.push({ person: x.person, ok: await sendPush(x.person.toLowerCase(), x.title, x.body) });
-  return result;
+  return finish(result);
 }
 
 export default async function handler(req, res) {
