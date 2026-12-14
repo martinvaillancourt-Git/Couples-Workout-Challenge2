@@ -362,16 +362,11 @@ export default function App() {
           if (data.history) setHistory([...data.history].sort((a, b) => (b.id || 0) - (a.id || 0)));
           if (data.weeklyWins) setWeeklyWins(data.weeklyWins);
           if (data.restDays) setRestDays({ Martin: data.restDays.Martin || [], Karine: data.restDays.Karine || [] });
-        } else {
-          try {
-            await setDoc(challengeDocRef, {
-              scores: { Martin: 0, Karine: 0 },
-              history: []
-            });
-          } catch (err) {
-            console.error('Initialization error:', err);
-          }
         }
+        // Never auto-create a zeroed doc (2026-12-14 wipe): if the doc
+        // is missing, show empty locally and write nothing — a stray
+        // zero write would cement the loss instead of letting the
+        // backup snapshot restore it.
         setSyncStatus('🟢 Live Sync');
       },
       (error) => {
@@ -538,25 +533,9 @@ export default function App() {
     }
   };
 
-  const saveToCloud = async (newScores, newHistory, newWeeklyWins = weeklyWins) => {
-    setScores(newScores);
-    setHistory(newHistory);
-    setWeeklyWins(newWeeklyWins);
-    try {
-      // Merge, don't replace: setDoc without merge would wipe the
-      // server-written fields (lastMotivationPush, lastReminderDate)
-      // that the scheduled pushes use for dedupe — and a Reset would
-      // have wiped them too. (Found 2026-11-19 after a Reset tap
-      // zeroed the doc.)
-      await setDoc(challengeDocRef, {
-        scores: newScores,
-        history: newHistory,
-        weeklyWins: newWeeklyWins
-      }, { merge: true });
-    } catch (err) {
-      console.error('Failed to save to cloud:', err);
-    }
-  };
+  // saveToCloud (whole-history rewrite) removed 2026-12-14: it was dead
+  // code, but any future call would overwrite the other player's newest
+  // sets. All writes are atomic/merge-only now.
 
   const nowObj = new Date();
   const dayOfWeek = nowObj.getDay();

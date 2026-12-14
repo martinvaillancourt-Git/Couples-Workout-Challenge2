@@ -94,6 +94,36 @@ async function sendPush(externalId, title, body) {
   return r.ok;
 }
 
+// Backup snapshot (2026-12-14, after the doc was found wiped to just
+// that day's entries): every tick copies history/scores/weeklyWins/
+// restDays to challenges/martin_karine_arena_backup — but ONLY when
+// the live history is at least as long as the backup's, so a wipe can
+// never overwrite the last good copy. Restore is manual from that doc.
+const BACKUP_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/challenges/martin_karine_arena_backup`;
+async function backupSnapshot(fields, date) {
+  try {
+    const count = (fields.history?.arrayValue?.values || []).length;
+    if (!count) return;
+    const cur = await fetch(`${BACKUP_URL}?key=${FIREBASE_API_KEY}`);
+    if (cur.ok) {
+      const bf = (await cur.json()).fields || {};
+      const backupCount = Number(bf.backupCount?.integerValue || 0);
+      if (count < backupCount) return; // live doc shrank — keep backup
+    }
+    const keep = {};
+    for (const k of ['history', 'scores', 'weeklyWins', 'restDays']) {
+      if (fields[k]) keep[k] = fields[k];
+    }
+    keep.backupDate = { stringValue: date };
+    keep.backupCount = { integerValue: String(count) };
+    const mask = Object.keys(keep).map(k => `updateMask.fieldPaths=${k}`).join('&');
+    await fetch(`${BACKUP_URL}?key=${FIREBASE_API_KEY}&${mask}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: keep }),
+    });
+  } catch { /* backup must never break reminders */ }
+}
+
 // Reads the challenge doc, works out who needs a reminder for the due
 // slot, sends (unless dryRun) and records the slot per player.
 export async function runReminderTick({ dryRun = false, now = new Date() } = {}) {
@@ -102,6 +132,7 @@ export async function runReminderTick({ dryRun = false, now = new Date() } = {})
   const docRes = await fetch(`${docUrl}?key=${FIREBASE_API_KEY}`);
   if (!docRes.ok) return { error: 'Could not read challenge data', status: 502 };
   const fields = (await docRes.json()).fields || {};
+  if (!dryRun) await backupSnapshot(fields, t.date);
 
   const todayReps = { Martin: 0, Karine: 0 };
   (fields.history?.arrayValue?.values || []).forEach(v => {
