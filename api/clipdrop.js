@@ -181,7 +181,13 @@ export async function runClipDropTick({ dryRun = false, test = false, now = new 
     if (!process.env.ONESIGNAL_REST_API_KEY) return { ...base, error: 'Push not configured on server', status: 500 };
     // Marker first, so the one test can never become two.
     await patchFields({ clipDropTest: { stringValue: t.date } });
-    return { ...base, test: 'sent', push: await sendClipPush() };
+    const push = await sendClipPush();
+    await patchFields({
+      clipDropLastPush: {
+        stringValue: JSON.stringify({ at: `${t.date} ${label(t.mins)}`, slot: 'test', ...push }),
+      },
+    });
+    return { ...base, test: 'sent', push };
   }
 
   const saved = fields.clipDrop?.mapValue?.fields || {};
@@ -211,7 +217,16 @@ export async function runClipDropTick({ dryRun = false, test = false, now = new 
   const newSent = [...sent, ...expired, ...(due.length ? [due[0]] : [])].sort((a, b) => a - b);
   await patchFields(stateFields(t.date, slots, newSent));
   result.sent = newSent.map(label);
-  if (due.length) result.push = await sendClipPush();
+  if (due.length) {
+    result.push = await sendClipPush();
+    // Record what OneSignal said (2026-12-14: Martin didn't see the
+    // first drop and there was no delivery evidence to check).
+    await patchFields({
+      clipDropLastPush: {
+        stringValue: JSON.stringify({ at: `${t.date} ${label(t.mins)}`, slot: label(due[0]), ...result.push }),
+      },
+    });
+  }
   return result;
 }
 
