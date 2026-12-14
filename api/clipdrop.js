@@ -1,4 +1,8 @@
 // Random clip-drop pushes (Martin only, approved 2026-12-11).
+// CANCELLED by Martin on 2026-12-14, the same day they launched,
+// after he never saw a notification. CLIP_DROPS_ENABLED is false and
+// api/remind.js no longer calls this tick. Do not restart unless
+// Martin asks. The pool and full-screen clip view remain in place.
 //
 // Three drops a day at random Toronto times between 9:00 AM and
 // 9:00 PM, at least ~2 hours apart, picked fresh each day. The day's
@@ -7,11 +11,10 @@
 // minutes after midnight), so calling this any number of times is safe:
 // each slot sends at most one push, to Martin only, never Karine.
 //
-// Trigger: the Muse hook workout-reminder-tick already calls
-// /api/remind every 5 minutes; api/remind.js runs this tick too (no
-// extra Vercel cron — Hobby's 2 daily crons are already used). This
-// file also works standalone: GET /api/clipdrop?dryRun=1 reports the
-// day's slots without sending or writing.
+// Former trigger: api/remind.js used to run this tick from the
+// workout-reminder-tick hook. That call was removed on cancellation,
+// and the standalone endpoint is gated off above, so neither route
+// can send a drop while CLIP_DROPS_ENABLED is false.
 //
 // ?test=1 sends exactly ONE test push, ever: a Firestore marker
 // (clipDropTest) is written before sending, so the public endpoint
@@ -26,6 +29,7 @@ const ONESIGNAL_APP_ID = '59358996-6bd7-4ac5-b9b3-4edf22d8f85e';
 const SITE_URL = 'https://couples-workout-challenge2.vercel.app';
 const docUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${DOC_PATH}`;
 
+const CLIP_DROPS_ENABLED = false;
 const DAY_START = 9 * 60;   // 9:00 AM Toronto
 const DAY_END = 21 * 60;    // 9:00 PM Toronto
 const MIN_GAP = 120;        // at least ~2 hours between drops
@@ -161,6 +165,9 @@ async function sendClipPush() {
 export async function runClipDropTick({ dryRun = false, test = false, now = new Date(), fields = null } = {}) {
   const t = torontoNow(now);
   const base = { date: t.date, time: label(t.mins) };
+  if (!CLIP_DROPS_ENABLED) {
+    return { ...base, disabled: true, skipped: 'clip drops cancelled by Martin 2026-12-14' };
+  }
   // Outside the drop window (with a little room to make the day's plan
   // just before 9 AM), do nothing and don't even read Firestore — the
   // reminder hook calls in around the clock.
