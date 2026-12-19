@@ -137,11 +137,13 @@ const GIRL_PICS = [
   '/girl-sync/jade-clap-20261213.webp',
   '/girl-sync/jade-thumbs-up-20261213.webp',
   '/girl-sync/jade-icon-20261213.webp',
+  '/girl-sync/celeste-thumbs-up-20261218.webp',
 ];
 const GIRL_THUMBS = [
   '/girl-sync/belle-thumbs-up-20261213.webp',
   '/girl-sync/alley-thumbs-up-20261213.webp',
   '/girl-sync/jade-thumbs-up-20261213.webp',
+  '/girl-sync/celeste-thumbs-up-20261218.webp',
 ];
 
 // Martin's pictures for Karine's motivation pop-up (Karine asked for Martin instead of Johnny Depp, 2026-11-23)
