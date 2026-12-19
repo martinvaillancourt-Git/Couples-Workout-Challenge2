@@ -116,33 +116,16 @@ const KARINE_MOTIVATION_LINES = [
   "The week won't win itself. Log something.",
 ];
 
-// Belle, Alley and Jade (approved 8+ girl-sync set, 2026-12-13) —
-// Martin's rotating pictures for motivation and celebrations.
+// Celeste only on Martin's side (Martin's word, 2026-12-18: she is the
+// entire reps workout girl for him) — her approved stills.
 const GIRL_PICS = [
-  '/girl-sync/belle-wave-20261213.webp',
-  '/girl-sync/belle-sad-20261213.webp',
-  '/girl-sync/belle-urgent-20261213.webp',
-  '/girl-sync/belle-clap-20261213.webp',
-  '/girl-sync/belle-thumbs-up-20261213.webp',
-  '/girl-sync/belle-icon-20261213.webp',
-  '/girl-sync/alley-wave-20261213.webp',
-  '/girl-sync/alley-sad-20261213.webp',
-  '/girl-sync/alley-urgent-20261213.webp',
-  '/girl-sync/alley-clap-20261213.webp',
-  '/girl-sync/alley-thumbs-up-20261213.webp',
-  '/girl-sync/alley-icon-20261213.webp',
-  '/girl-sync/jade-wave-20261213.webp',
-  '/girl-sync/jade-sad-20261213.webp',
-  '/girl-sync/jade-urgent-20261213.webp',
-  '/girl-sync/jade-clap-20261213.webp',
-  '/girl-sync/jade-thumbs-up-20261213.webp',
-  '/girl-sync/jade-icon-20261213.webp',
+  '/girl-sync/celeste-wave-20261218.webp',
+  '/girl-sync/celeste-sad-20261218.webp',
+  '/girl-sync/celeste-urgent-20261218.webp',
+  '/girl-sync/celeste-clap-20261218.webp',
   '/girl-sync/celeste-thumbs-up-20261218.webp',
 ];
 const GIRL_THUMBS = [
-  '/girl-sync/belle-thumbs-up-20261213.webp',
-  '/girl-sync/alley-thumbs-up-20261213.webp',
-  '/girl-sync/jade-thumbs-up-20261213.webp',
   '/girl-sync/celeste-thumbs-up-20261218.webp',
 ];
 
@@ -434,10 +417,10 @@ export default function App() {
   // picks one at random. Karine's moods keep Martin's clips.
   const WELCOME_CLIPS = {
     Martin: {
-      wave: ['/girl-sync/belle-wave-20261213.webp', '/girl-sync/alley-wave-20261213.webp', '/girl-sync/jade-wave-20261213.webp'],
-      sad: ['/girl-sync/belle-sad-20261213.webp', '/girl-sync/alley-sad-20261213.webp', '/girl-sync/jade-sad-20261213.webp'],
-      urgent: ['/girl-sync/belle-urgent-20261213.webp', '/girl-sync/alley-urgent-20261213.webp', '/girl-sync/jade-urgent-20261213.webp'],
-      clap: ['/girl-sync/belle-clap-20261213.webp', '/girl-sync/alley-clap-20261213.webp', '/girl-sync/jade-clap-20261213.webp']
+      wave: ['/girl-sync/celeste-wave-20261218.webp'],
+      sad: ['/girl-sync/celeste-sad-20261218.webp'],
+      urgent: ['/girl-sync/celeste-urgent-20261218.webp'],
+      clap: ['/girl-sync/celeste-clap-20261218.webp']
     },
     Karine: {
       wave: ['/welcome/martin-wave.mp4'],

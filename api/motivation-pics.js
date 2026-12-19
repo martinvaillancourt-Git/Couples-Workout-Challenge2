@@ -1,29 +1,16 @@
 // Shared by api/notify.js, api/motivation.js and api/remind.js: a random
-// motivation picture per player, to show in push notifications. The
-// approved Belle/Alley/Jade girl-sync pictures (2026-12-13, all 8+) for
-// Martin, Martin's pictures for Karine. Full URLs so OneSignal / the
-// phone can fetch the image.
+// motivation picture per player, to show in push notifications. Celeste
+// only for Martin (his word, 2026-12-18: she is the entire reps workout
+// girl on his side), Martin's pictures for Karine. Full URLs so OneSignal
+// / the phone can fetch the image.
 const SITE_URL = 'https://couples-workout-challenge2.vercel.app';
 
 const GIRL_PICS = [
-  '/girl-sync/belle-wave-20261213.webp',
-  '/girl-sync/belle-sad-20261213.webp',
-  '/girl-sync/belle-urgent-20261213.webp',
-  '/girl-sync/belle-clap-20261213.webp',
-  '/girl-sync/belle-thumbs-up-20261213.webp',
-  '/girl-sync/belle-icon-20261213.webp',
-  '/girl-sync/alley-wave-20261213.webp',
-  '/girl-sync/alley-sad-20261213.webp',
-  '/girl-sync/alley-urgent-20261213.webp',
-  '/girl-sync/alley-clap-20261213.webp',
-  '/girl-sync/alley-thumbs-up-20261213.webp',
-  '/girl-sync/alley-icon-20261213.webp',
-  '/girl-sync/jade-wave-20261213.webp',
-  '/girl-sync/jade-sad-20261213.webp',
-  '/girl-sync/jade-urgent-20261213.webp',
-  '/girl-sync/jade-clap-20261213.webp',
-  '/girl-sync/jade-thumbs-up-20261213.webp',
-  '/girl-sync/jade-icon-20261213.webp',
+  '/girl-sync/celeste-wave-20261218.webp',
+  '/girl-sync/celeste-sad-20261218.webp',
+  '/girl-sync/celeste-urgent-20261218.webp',
+  '/girl-sync/celeste-clap-20261218.webp',
+  '/girl-sync/celeste-thumbs-up-20261218.webp',
 ];
 
 const MARTIN_PICS = [
@@ -44,8 +31,8 @@ export function motivationPicFor(externalId) {
 }
 
 // Small round icon shown on the collapsed notification: the face of the
-// recipient's side (Belle, Alley or Jade for Martin, Martin for Karine).
-const GIRL_ICONS = ['belle-20261213', 'alley-20261213', 'jade-20261213'];
+// recipient's side (Celeste for Martin, Martin for Karine).
+const GIRL_ICONS = ['celeste-20261218'];
 export function pushIconFor(id) {
   if (String(id).toLowerCase() === 'karine') return `${SITE_URL}/push-icons/martin.png`;
   return `${SITE_URL}/push-icons/${GIRL_ICONS[Math.floor(Math.random() * GIRL_ICONS.length)]}.png`;
