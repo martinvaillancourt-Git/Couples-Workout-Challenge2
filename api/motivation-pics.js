@@ -9,8 +9,9 @@ const GIRL_PICS = [
   '/girl-sync/celeste-wave-20261218.webp',
   '/girl-sync/celeste-sad-20261218.webp',
   '/girl-sync/celeste-urgent-20261218.webp',
-  '/girl-sync/celeste-clap-20261218.webp',
+  '/girl-sync/celeste-clap-front-20261219.webp',
   '/girl-sync/celeste-thumbs-up-20261218.webp',
+  '/girl-sync/celeste-boohoo-20261219.webp',
 ];
 
 const MARTIN_PICS = [

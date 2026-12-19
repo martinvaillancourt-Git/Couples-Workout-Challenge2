@@ -122,8 +122,9 @@ const GIRL_PICS = [
   '/girl-sync/celeste-wave-20261218.webp',
   '/girl-sync/celeste-sad-20261218.webp',
   '/girl-sync/celeste-urgent-20261218.webp',
-  '/girl-sync/celeste-clap-20261218.webp',
+  '/girl-sync/celeste-clap-front-20261219.webp',
   '/girl-sync/celeste-thumbs-up-20261218.webp',
+  '/girl-sync/celeste-boohoo-20261219.webp',
 ];
 const GIRL_THUMBS = [
   '/girl-sync/celeste-thumbs-up-20261218.webp',
@@ -420,7 +421,11 @@ export default function App() {
       wave: ['/girl-sync/celeste-wave-20261218.webp'],
       sad: ['/girl-sync/celeste-sad-20261218.webp'],
       urgent: ['/girl-sync/celeste-urgent-20261218.webp'],
-      clap: ['/girl-sync/celeste-clap-20261218.webp']
+      clap: ['/girl-sync/celeste-clap-front-20261219.webp'],
+      // Standing boo-hoo (approved 2026-12-19, rated 8): kept as its own
+      // mood entry; the mood logic above still only picks wave/sad/
+      // urgent/clap, and the picture also rotates in GIRL_PICS.
+      boohoo: ['/girl-sync/celeste-boohoo-20261219.webp']
     },
     Karine: {
       wave: ['/welcome/martin-wave.mp4'],
