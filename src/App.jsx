@@ -283,6 +283,11 @@ export default function App() {
   // Secret forfeit library: unlocked per session for one player only
   const [vaultUnlockedFor, setVaultUnlockedFor] = useState(null);
   const [vaultItems, setVaultItems] = useState([]);
+  // The OTHER player's library, loaded only for weeks where the winner
+  // chose to draw from that stash (winner's choice, Martin 2026-12-20).
+  // Items feed the wheel only — numbered slices keep them secret; the
+  // list itself is never displayed.
+  const [stashPools, setStashPools] = useState({});
   // Active Logger — remembered on each phone, so Karine's phone opens
   // as Karine and Martin's as Martin (and the welcome character matches).
   const [person, setPerson] = useState(() => {
@@ -763,22 +768,42 @@ export default function App() {
   // every forfeit in the library has had a turn. When all are used, the
   // cycle resets — the whole library is back in play, and the reset is
   // written to the vault when the next spin lands.
-  const unusedVaultItems = vaultItems.filter(i => !i.used);
-  const wheelItems = unusedVaultItems.length > 0 ? unusedVaultItems : vaultItems;
-  const wheelCycleReset = vaultItems.length > 0 && unusedVaultItems.length === 0;
+  const wheelPool = (pool) => {
+    const unused = pool.filter(i => !i.used);
+    return {
+      items: unused.length > 0 ? unused : pool,
+      cycleReset: pool.length > 0 && unused.length === 0,
+    };
+  };
+  const { items: wheelItems, cycleReset: wheelCycleReset } = wheelPool(vaultItems);
+
+  // When the winner picks the OTHER player's stash for a week, subscribe
+  // to that vault doc so the wheel can draw from it. Only weeks with a
+  // saved choice and no forfeit yet need the pool.
+  useEffect(() => {
+    const owners = new Set();
+    weeklyWins.forEach(w => {
+      if (!w.forfeit && w.forfeitStash && w.forfeitStash !== person) owners.add(w.forfeitStash.toLowerCase());
+    });
+    const unsubs = [...owners].map(o => onSnapshot(doc(db, 'forfeitVaults', o),
+      snap => setStashPools(prev => ({ ...prev, [o]: snap.exists() ? (snap.data().items || []) : [] })),
+      () => {}));
+    return () => unsubs.forEach(u => u());
+  }, [weeklyWins, person]);
 
   // A spin landed: save the forfeit (with its star rating) on the week,
-  // and mark that library item used so it's set aside until the cycle
-  // is exhausted. Both writes happen together, at the same point the
-  // forfeit has always been saved (after the 3.5s reveal).
-  const handleForfeitResult = (weekStart, item) => {
+  // and mark that library item used in the stash it came from so it's
+  // set aside until the cycle is exhausted. Both writes happen together,
+  // at the same point the forfeit has always been saved (after the 3.5s
+  // reveal). Defaults keep the original own-library behaviour.
+  const handleForfeitResult = (weekStart, item, stashOwner = person, pool = vaultItems, cycleReset = wheelCycleReset) => {
     updateWeeklyWin(weekStart, { forfeit: item.text, forfeitStars: item.stars || 0 });
-    const base = wheelCycleReset
-      ? vaultItems.map(i => { const { used, usedAt, ...rest } = i; return rest; })
-      : vaultItems;
+    const base = cycleReset
+      ? pool.map(i => { const { used, usedAt, ...rest } = i; return rest; })
+      : pool;
     const next = base.map(i => i.id === item.id ? { ...i, used: true, usedAt: Date.now() } : i);
-    setVaultItems(next);
-    setDoc(doc(db, 'forfeitVaults', person.toLowerCase()), { items: next }, { merge: true }).catch(() => {});
+    if (stashOwner === person) setVaultItems(next);
+    setDoc(doc(db, 'forfeitVaults', stashOwner.toLowerCase()), { items: next }, { merge: true }).catch(() => {});
   };
 
   // Milestone celebration: when a new trophy is unlocked or a player ranks
@@ -1074,21 +1099,63 @@ export default function App() {
               ))}
             </div>
           )}
-          {forfeitWeeks.map(latestWin => (
+          {forfeitWeeks.map(latestWin => {
+            const loser = latestWin.winner === 'Martin' ? 'Karine' : 'Martin';
+            const stashOwner = latestWin.forfeitStash || null;
+            const otherPool = stashOwner && stashOwner !== person ? stashPools[stashOwner.toLowerCase()] : undefined;
+            const otherWheel = otherPool ? wheelPool(otherPool) : null;
+            const changeStashBtn = (
+              <button onClick={() => updateWeeklyWin(latestWin.weekStart, { forfeitStash: null })} style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '0.75rem', cursor: 'pointer', alignSelf: 'center' }}>← Choose a different stash</button>
+            );
+            return (
             <div key={latestWin.weekStart} style={{ marginTop: '10px', borderTop: '1px solid #1e293b', paddingTop: '8px' }}>
               <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#f472b6', marginBottom: '6px' }}>💸 Forfeit — week of {fmtShortDate(latestWin.weekStart)}</div>
               {!latestWin.forfeit ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {person !== latestWin.winner ? (
                     <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>😈 Waiting for {latestWin.winner} to spin the forfeit wheel…</div>
-                  ) : vaultUnlockedFor !== person ? (
-                    <button onClick={() => setTab('vault')} style={{ ...s.primaryBtn, background: '#db2777', fontSize: '0.85rem', padding: '8px 12px' }}>🔒 Unlock your secret library to spin the wheel</button>
-                  ) : vaultItems.length === 0 ? (
-                    <button onClick={() => setTab('vault')} style={{ ...s.primaryBtn, background: '#db2777', fontSize: '0.85rem', padding: '8px 12px' }}>Add forfeits to your secret library first</button>
+                  ) : !stashOwner ? (
+                    <>
+                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>🏆 You won the week, {latestWin.winner}! The wheel draws at random from ONE secret library — winner picks whose:</div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        {['Martin', 'Karine'].map(owner => (
+                          <button key={owner} onClick={() => updateWeeklyWin(latestWin.weekStart, { forfeitStash: owner })} style={{ ...s.primaryBtn, background: owner === 'Martin' ? '#0284c7' : '#db2777', fontSize: '0.85rem', padding: '8px 12px', flex: 1 }}>
+                            🎡 {owner}'s forfeits{owner === latestWin.winner ? ' (your stash)' : ''}
+                          </button>
+                        ))}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Winner's choice — {loser} doesn't get a say 😈</div>
+                    </>
+                  ) : stashOwner === person ? (
+                    vaultUnlockedFor !== person ? (
+                      <>
+                        <button onClick={() => setTab('vault')} style={{ ...s.primaryBtn, background: '#db2777', fontSize: '0.85rem', padding: '8px 12px' }}>🔒 Unlock your secret library to spin the wheel</button>
+                        {changeStashBtn}
+                      </>
+                    ) : vaultItems.length === 0 ? (
+                      <>
+                        <button onClick={() => setTab('vault')} style={{ ...s.primaryBtn, background: '#db2777', fontSize: '0.85rem', padding: '8px 12px' }}>Add forfeits to your secret library first</button>
+                        {changeStashBtn}
+                      </>
+                    ) : (
+                      <>
+                        <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Spin to pick {loser}'s forfeit from your secret library. One spin, no do-overs. {wheelCycleReset ? 'Every forfeit has had a turn — the whole library is back in play.' : `${wheelItems.length} of ${vaultItems.length} still in play; spun ones are set aside until all have had a turn.`}</div>
+                        <SpinWheel items={wheelItems} onResult={(item) => handleForfeitResult(latestWin.weekStart, item)} />
+                        {changeStashBtn}
+                      </>
+                    )
+                  ) : otherPool === undefined ? (
+                    <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Loading {stashOwner}'s secret library…</div>
+                  ) : otherPool.length === 0 ? (
+                    <>
+                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>{stashOwner}'s secret library is empty — nothing to draw from it.</div>
+                      {changeStashBtn}
+                    </>
                   ) : (
                     <>
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Spin to pick {latestWin.winner === 'Martin' ? "Karine's" : "Martin's"} forfeit from your secret library. One spin, no do-overs. {wheelCycleReset ? 'Every forfeit has had a turn — the whole library is back in play.' : `${wheelItems.length} of ${vaultItems.length} still in play; spun ones are set aside until all have had a turn.`}</div>
-                      <SpinWheel items={wheelItems} onResult={(item) => handleForfeitResult(latestWin.weekStart, item)} />
+                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Spin to pick {loser}'s forfeit from {stashOwner}'s secret library. One spin, no do-overs. {otherWheel.cycleReset ? 'Every forfeit has had a turn — the whole library is back in play.' : `${otherWheel.items.length} of ${otherPool.length} still in play; spun ones are set aside until all have had a turn.`}</div>
+                      <SpinWheel items={otherWheel.items} onResult={(item) => handleForfeitResult(latestWin.weekStart, item, stashOwner, otherPool, otherWheel.cycleReset)} />
+                      {changeStashBtn}
                     </>
                   )}
                 </div>
@@ -1101,7 +1168,8 @@ export default function App() {
                 <div style={{ fontSize: '0.82rem', color: '#4ade80', fontWeight: 700 }}>✓ Forfeit settled: {latestWin.forfeit}{latestWin.forfeitStars > 0 && <> <Stars value={latestWin.forfeitStars} size={16} /></>}</div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
 
         <div style={s.panel}>
@@ -1337,7 +1405,7 @@ export default function App() {
                       </div>
                       {w.winner !== 'Tie' && (
                         <div style={{ fontSize: '0.85rem', color: '#f8fafc', marginTop: '2px', overflowWrap: 'anywhere' }}>
-                          {loser} {w.forfeitPaid ? 'paid' : 'owes'}: {w.forfeit || '—'}{w.forfeitStars > 0 && <> <Stars value={w.forfeitStars} size={15} /></>}
+                          {loser} {w.forfeitPaid ? 'paid' : 'owes'}: {w.forfeit || '—'}{w.forfeitStars > 0 && <> <Stars value={w.forfeitStars} size={15} /></>}{w.forfeit && w.forfeitStash && <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}> (drawn from {w.forfeitStash}'s stash)</span>}
                         </div>
                       )}
                     </div>

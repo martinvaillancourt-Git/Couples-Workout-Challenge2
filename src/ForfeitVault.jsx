@@ -102,7 +102,7 @@ export default function ForfeitVault({ db, person, unlockedFor, setUnlockedFor, 
     <div style={s.panel}>
       <h3 style={{ marginTop: 0, marginBottom: '4px', fontSize: '1.1rem' }}>🔒 {person}'s Secret Forfeits</h3>
       <p style={{ color: '#94a3b8', fontSize: '0.82rem', marginBottom: '14px' }}>
-        Your private library of forfeits. Only you can open it with your PIN. Rate each one 1–5 stars for interest. When you win a week, the wheel picks from it and only the winner gets revealed — then it's set aside until every forfeit has had a turn.
+        Your private library of forfeits. Only you can open it with your PIN. Rate each one 1–5 stars for interest. When you win a week, YOU choose whose library the wheel draws from — yours or theirs — and only the drawn forfeit gets revealed; then it's set aside in its own library until every forfeit there has had a turn.
       </p>
 
       {!loaded && <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>Connecting…</div>}
