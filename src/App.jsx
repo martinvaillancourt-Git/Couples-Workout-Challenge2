@@ -951,7 +951,14 @@ export default function App() {
            Bump the base size on narrow screens only; desktop/tablet and
            the wide inner screen keep the original size. */
         @media (max-width: 600px) {
-          html { font-size: 19px; }
+          html { font-size: 22px; }
+          .nav-btn { font-size: 0.64rem !important; padding: 8px 2px !important; letter-spacing: -0.02em; }
+        }
+        /* Same narrow physical screen, but the browser reports a wide
+           viewport (e.g. Chrome "Desktop site" on the Fold cover screen):
+           the tall, skinny aspect ratio gives it away — scale up harder. */
+        @media (min-width: 601px) and (max-aspect-ratio: 1/2) {
+          html { font-size: 28px; }
         }
         @keyframes pulseScore {
           0% { transform: scale(1); }
@@ -1208,11 +1215,11 @@ export default function App() {
 
         <div style={s.nav}>
           <div style={{ display: 'flex', gap: '3px', width: '100%', justifyContent: 'space-between' }}>
-            <button onClick={() => setTab('arena')} style={{ ...s.navBtn, background: tab === 'arena' ? '#1e293b' : 'transparent', color: tab === 'arena' ? '#38bdf8' : '#94a3b8', flex: 1 }}>💪 Logger</button>
-            <button onClick={() => setTab('cal')} style={{ ...s.navBtn, background: tab === 'cal' ? '#1e293b' : 'transparent', color: tab === 'cal' ? '#38bdf8' : '#94a3b8', flex: 1 }}>🗓️ Calendar</button>
-            <button onClick={() => setTab('goals')} style={{ ...s.navBtn, background: tab === 'goals' ? '#1e293b' : 'transparent', color: tab === 'goals' ? '#38bdf8' : '#94a3b8', flex: 1 }}>🏆 Goals</button>
-            <button onClick={() => setTab('vault')} style={{ ...s.navBtn, background: tab === 'vault' ? '#1e293b' : 'transparent', color: tab === 'vault' ? '#38bdf8' : '#94a3b8', flex: 1 }}>🔒 Forfeits</button>
-            <button onClick={() => setTab('metrics')} style={{ ...s.navBtn, background: tab === 'metrics' ? '#1e293b' : 'transparent', color: tab === 'metrics' ? '#38bdf8' : '#94a3b8', flex: 1 }}>📊 Metrics</button>
+            <button onClick={() => setTab('arena')} className="nav-btn" style={{ ...s.navBtn, background: tab === 'arena' ? '#1e293b' : 'transparent', color: tab === 'arena' ? '#38bdf8' : '#94a3b8', flex: 1 }}>💪 Logger</button>
+            <button onClick={() => setTab('cal')} className="nav-btn" style={{ ...s.navBtn, background: tab === 'cal' ? '#1e293b' : 'transparent', color: tab === 'cal' ? '#38bdf8' : '#94a3b8', flex: 1 }}>🗓️ Calendar</button>
+            <button onClick={() => setTab('goals')} className="nav-btn" style={{ ...s.navBtn, background: tab === 'goals' ? '#1e293b' : 'transparent', color: tab === 'goals' ? '#38bdf8' : '#94a3b8', flex: 1 }}>🏆 Goals</button>
+            <button onClick={() => setTab('vault')} className="nav-btn" style={{ ...s.navBtn, background: tab === 'vault' ? '#1e293b' : 'transparent', color: tab === 'vault' ? '#38bdf8' : '#94a3b8', flex: 1 }}>🔒 Forfeits</button>
+            <button onClick={() => setTab('metrics')} className="nav-btn" style={{ ...s.navBtn, background: tab === 'metrics' ? '#1e293b' : 'transparent', color: tab === 'metrics' ? '#38bdf8' : '#94a3b8', flex: 1 }}>📊 Metrics</button>
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', width: '100%', justifyContent: 'space-between', borderTop: '1px solid #1e293b', paddingTop: '10px' }}>
             <span style={{ fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600 }}>Active Logger:</span>
@@ -1383,8 +1390,8 @@ export default function App() {
 
         {tab === 'goals' && (
           <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
-            <button onClick={() => setGoalsView('challenges')} style={{ ...s.navBtn, flex: 1, background: goalsView === 'challenges' ? '#1e293b' : 'transparent', color: goalsView === 'challenges' ? '#fbbf24' : '#94a3b8', border: '1px solid #1e293b' }}>🎯 Challenges</button>
-            <button onClick={() => setGoalsView('trophies')} style={{ ...s.navBtn, flex: 1, background: goalsView === 'trophies' ? '#1e293b' : 'transparent', color: goalsView === 'trophies' ? '#fbbf24' : '#94a3b8', border: '1px solid #1e293b' }}>🏆 Trophies</button>
+            <button onClick={() => setGoalsView('challenges')} className="nav-btn" style={{ ...s.navBtn, flex: 1, background: goalsView === 'challenges' ? '#1e293b' : 'transparent', color: goalsView === 'challenges' ? '#fbbf24' : '#94a3b8', border: '1px solid #1e293b' }}>🎯 Challenges</button>
+            <button onClick={() => setGoalsView('trophies')} className="nav-btn" style={{ ...s.navBtn, flex: 1, background: goalsView === 'trophies' ? '#1e293b' : 'transparent', color: goalsView === 'trophies' ? '#fbbf24' : '#94a3b8', border: '1px solid #1e293b' }}>🏆 Trophies</button>
           </div>
         )}
 
