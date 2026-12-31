@@ -119,15 +119,19 @@ const KARINE_MOTIVATION_LINES = [
 // Celeste only on Martin's side (Martin's word, 2026-12-18: she is the
 // entire reps workout girl for him) — her approved stills.
 const GIRL_PICS = [
-  '/girl-sync/celeste-wave-20261218.webp',
+  '/girl-sync/celeste-gym-wave-2-20261231.webp',
   '/girl-sync/celeste-sad-20261218.webp',
   '/girl-sync/celeste-urgent-20261218.webp',
-  '/girl-sync/celeste-clap-front-20261219.webp',
-  '/girl-sync/celeste-thumbs-up-20261218.webp',
-  '/girl-sync/celeste-boohoo-20261219.webp',
+  '/girl-sync/celeste-gym-thumbs-up-20261231.webp',
+  '/girl-sync/celeste-gym-motivation-bar-20261231.webp',
+  '/girl-sync/celeste-gym-motivation-smile-20261231.webp',
+  '/girl-sync/celeste-gym-boohoo-1-20261231.webp',
+  '/girl-sync/celeste-gym-boohoo-2-20261231.webp',
+  '/girl-sync/celeste-gym-excited-2-20261231.webp',
+  '/girl-sync/celeste-gym-urgent-2-20261231.webp',
 ];
 const GIRL_THUMBS = [
-  '/girl-sync/celeste-thumbs-up-20261218.webp',
+  '/girl-sync/celeste-gym-thumbs-up-20261231.webp',
 ];
 
 // Martin's pictures for Karine's motivation pop-up (Karine asked for Martin instead of Johnny Depp, 2026-11-23)
@@ -423,14 +427,15 @@ export default function App() {
   // picks one at random. Karine's moods keep Martin's clips.
   const WELCOME_CLIPS = {
     Martin: {
-      wave: ['/girl-sync/celeste-wave-20261218.webp'],
-      sad: ['/girl-sync/celeste-sad-20261218.webp'],
-      urgent: ['/girl-sync/celeste-urgent-20261218.webp'],
-      clap: ['/girl-sync/celeste-clap-front-20261219.webp'],
+      wave: ['/girl-sync/celeste-gym-wave-2-20261231.webp'],
+      sad: ['/girl-sync/celeste-gym-sad-20261231.webp'],
+      urgent: ['/girl-sync/celeste-gym-urgent-20261231.webp', '/girl-sync/celeste-gym-urgent-2-20261231.webp'],
+      excited: ['/girl-sync/celeste-gym-excited-20261231.webp', '/girl-sync/celeste-gym-excited-2-20261231.webp'],
+      clap: ['/girl-sync/celeste-gym-excited-20261231.webp'],
       // Standing boo-hoo (approved 2026-12-19, rated 8): kept as its own
       // mood entry; the mood logic above still only picks wave/sad/
       // urgent/clap, and the picture also rotates in GIRL_PICS.
-      boohoo: ['/girl-sync/celeste-boohoo-20261219.webp']
+      boohoo: ['/girl-sync/celeste-gym-boohoo-1-20261231.webp', '/girl-sync/celeste-gym-boohoo-2-20261231.webp']
     },
     Karine: {
       wave: ['/welcome/martin-wave.mp4'],
@@ -444,7 +449,8 @@ export default function App() {
       wave: ["Let's get after it — today's reps are waiting.", 'Morning, champ. One set at a time.'],
       sad: ["Nothing logged yet today — don't leave it at zero.", "Come on, champ. The day's getting away from you."],
       urgent: ["Karine's pulling away — time to close the gap!", "You're behind. Bring it back!"],
-      clap: ["You're in front — keep the crown!", "Big winner energy. Don't let up!"]
+      clap: ["You're in front — keep the crown!", "Big winner energy. Don't let up!"],
+      excited: ["You're winning — look at that lead!", "Winner energy, champ. Stay on top!"]
     },
     Karine: {
       wave: ["Let's get after it — today's reps are waiting.", 'Morning, champ. One set at a time.'],
@@ -486,7 +492,7 @@ export default function App() {
     const resting = (restDays[person] || []).includes(today);
     if (todayReps === 0 && now.getHours() >= 15 && !resting) mood = 'sad';
     else if (mine < theirs) mood = 'urgent';
-    else if (mine > theirs) mood = 'clap';
+    else if (mine > theirs) mood = person === 'Martin' ? 'excited' : 'clap';
     const clips = (clipPool[person] || clipPool.Martin)[mood] || [];
     const media = clips.length > 0
       ? clips[Math.floor(Math.random() * clips.length)]

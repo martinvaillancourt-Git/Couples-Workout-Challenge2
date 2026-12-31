@@ -15,19 +15,25 @@
   },
   "Martin": {
     "wave": [
-      "/girl-sync/celeste-wave-20261218.webp"
+      "/girl-sync/celeste-gym-wave-2-20261231.webp"
     ],
     "sad": [
-      "/girl-sync/celeste-sad-20261218.webp"
+      "/girl-sync/celeste-gym-sad-20261231.webp"
     ],
     "urgent": [
-      "/girl-sync/celeste-urgent-20261218.webp"
+      "/girl-sync/celeste-gym-urgent-20261231.webp",
+      "/girl-sync/celeste-gym-urgent-2-20261231.webp"
     ],
     "clap": [
-      "/girl-sync/celeste-clap-front-20261219.webp"
+      "/girl-sync/celeste-gym-excited-20261231.webp"
     ],
     "boohoo": [
-      "/girl-sync/celeste-boohoo-20261219.webp"
+      "/girl-sync/celeste-gym-boohoo-1-20261231.webp",
+      "/girl-sync/celeste-gym-boohoo-2-20261231.webp"
+    ],
+    "excited": [
+      "/girl-sync/celeste-gym-excited-20261231.webp",
+      "/girl-sync/celeste-gym-excited-2-20261231.webp"
     ]
   }
 }

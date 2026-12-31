@@ -6,12 +6,16 @@
 const SITE_URL = 'https://couples-workout-challenge2.vercel.app';
 
 const GIRL_PICS = [
-  '/girl-sync/celeste-wave-20261218.webp',
+  '/girl-sync/celeste-gym-wave-2-20261231.webp',
   '/girl-sync/celeste-sad-20261218.webp',
   '/girl-sync/celeste-urgent-20261218.webp',
-  '/girl-sync/celeste-clap-front-20261219.webp',
-  '/girl-sync/celeste-thumbs-up-20261218.webp',
-  '/girl-sync/celeste-boohoo-20261219.webp',
+  '/girl-sync/celeste-gym-thumbs-up-20261231.webp',
+  '/girl-sync/celeste-gym-motivation-bar-20261231.webp',
+  '/girl-sync/celeste-gym-motivation-smile-20261231.webp',
+  '/girl-sync/celeste-gym-boohoo-1-20261231.webp',
+  '/girl-sync/celeste-gym-boohoo-2-20261231.webp',
+  '/girl-sync/celeste-gym-excited-2-20261231.webp',
+  '/girl-sync/celeste-gym-urgent-2-20261231.webp',
 ];
 
 const MARTIN_PICS = [
@@ -33,7 +37,7 @@ export function motivationPicFor(externalId) {
 
 // Small round icon shown on the collapsed notification: the face of the
 // recipient's side (Celeste for Martin, Martin for Karine).
-const GIRL_ICONS = ['celeste-20261218'];
+const GIRL_ICONS = ['celeste-gym-20261231'];
 export function pushIconFor(id) {
   if (String(id).toLowerCase() === 'karine') return `${SITE_URL}/push-icons/martin.png`;
   return `${SITE_URL}/push-icons/${GIRL_ICONS[Math.floor(Math.random() * GIRL_ICONS.length)]}.png`;
