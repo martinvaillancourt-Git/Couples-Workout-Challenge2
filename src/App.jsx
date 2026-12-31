@@ -945,6 +945,14 @@ export default function App() {
       )}
       <style>{`
         * { box-sizing: border-box; }
+        /* Narrow screens (Fold cover display): the app sizes everything in
+           rem but never sets a base size, so it inherits the browser's —
+           Chrome's default renders it smaller than Samsung Internet did.
+           Bump the base size on narrow screens only; desktop/tablet and
+           the wide inner screen keep the original size. */
+        @media (max-width: 600px) {
+          html { font-size: 19px; }
+        }
         @keyframes pulseScore {
           0% { transform: scale(1); }
           50% { transform: scale(1.06); filter: brightness(1.2); }
