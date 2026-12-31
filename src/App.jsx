@@ -479,9 +479,10 @@ export default function App() {
     const slot = now.getHours() < 18 ? 'day' : 'evening';
     const marker = `welcomeShown-${today}-${slot}`;
     if (welcomeShownRef.current === marker) return;
-    if (localStorage.getItem(marker)) return;
     welcomeShownRef.current = marker;
-    localStorage.setItem(marker, '1');
+    // Martin's word Dec 31, 2026: a picture appears EVERY time the app
+    // opens — the old twice-a-day localStorage gate is gone. The ref
+    // guard only stops the manifest fetch re-triggering it mid-session.
     const wk = computeWeekTotals(history, getMondayStr(today));
     const mine = person === 'Martin' ? wk.martin : wk.karine;
     const theirs = person === 'Martin' ? wk.karine : wk.martin;
