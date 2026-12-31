@@ -495,11 +495,34 @@ export default function App() {
     else if (mine < theirs) mood = 'urgent';
     else if (mine > theirs) mood = person === 'Martin' ? 'excited' : 'clap';
     const clips = (clipPool[person] || clipPool.Martin)[mood] || [];
-    const media = clips.length > 0
+    let media = clips.length > 0
       ? clips[Math.floor(Math.random() * clips.length)]
       : (clipPool[person] || clipPool.Martin).wave[0];
     const lines = (WELCOME_LINES[person] || WELCOME_LINES.Martin)[mood] || [];
-    setWelcome({ media, line: lines[Math.floor(Math.random() * lines.length)] });
+    let line = lines[Math.floor(Math.random() * lines.length)];
+    // Variety rotation (Martin's word, Dec 31, 2026): the mood pic alone
+    // meant wave / thumbs-up / boohoo / motivation pics almost never
+    // showed (wave needs a tie, motivation needs the pop-up). Every
+    // second open now cycles through those pools instead; the mood pic
+    // still gets the other opens. Martin's side only — Karine's welcome
+    // clips are unchanged.
+    if (person === 'Martin') {
+      const pool = clipPool.Martin;
+      const variety = [
+        { pics: pool.wave || [], lines: WELCOME_LINES.Martin.wave },
+        { pics: GIRL_THUMBS, lines: ["Thumbs up, champ — let's have a big day!"] },
+        { pics: pool.boohoo || [], lines: ["Don't keep a girl waiting, champ."] },
+        { pics: GIRL_PICS.filter(u => u.includes('motivation')), lines: MOTIVATION_LINES }
+      ].filter(v => v.pics.length > 0);
+      const count = (parseInt(localStorage.getItem('welcomeOpenCount') || '0', 10) || 0) + 1;
+      localStorage.setItem('welcomeOpenCount', String(count));
+      if (count % 2 === 0 && variety.length > 0) {
+        const v = variety[Math.floor(count / 2) % variety.length];
+        media = v.pics[Math.floor(Math.random() * v.pics.length)];
+        line = v.lines[Math.floor(Math.random() * v.lines.length)];
+      }
+    }
+    setWelcome({ media, line });
   }, [syncReady, clipPool]);
 
   // Crown last week's showdown winner the first time the app opens after
@@ -1670,7 +1693,7 @@ export default function App() {
 
         {heartsKey > 0 && heartsWho === 'Martin' && (
           <div key={heartsKey} style={{ position: 'fixed', bottom: '90px', left: '50%', transform: 'translateX(-50%)', zIndex: 49, pointerEvents: 'none' }}>
-            <img src={GIRL_THUMBS[heartsKey % GIRL_THUMBS.length]} alt="Thumbs up" style={{ width: '110px', height: '110px', objectFit: 'cover', borderRadius: '50%', border: '3px solid #0284c7', boxShadow: '0 0 20px rgba(2,132,199,0.45)', display: 'block', animation: 'thumbsPop 2.4s ease-out forwards' }} />
+            <img src={GIRL_THUMBS[heartsKey % GIRL_THUMBS.length]} alt="Thumbs up" style={{ width: '170px', height: '220px', objectFit: 'cover', objectPosition: 'top', borderRadius: '18px', border: '3px solid #0284c7', boxShadow: '0 0 24px rgba(2,132,199,0.45)', display: 'block', animation: 'thumbsPop 4s ease-out forwards' }} />
           </div>
         )}
 
