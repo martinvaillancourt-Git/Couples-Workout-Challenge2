@@ -129,6 +129,10 @@ const GIRL_PICS = [
   '/girl-sync/celeste-gym-boohoo-2-20261231.webp',
   '/girl-sync/celeste-gym-excited-2-20261231.webp',
   '/girl-sync/celeste-gym-urgent-2-20261231.webp',
+  '/girl-sync/celeste-gym-clap-1-20270101.webp',
+  '/girl-sync/celeste-gym-clap-2-20270101.webp',
+  '/girl-sync/celeste-gym-clap-3-20270101.webp',
+  '/girl-sync/celeste-gym-clap-4-20270101.webp',
 ];
 const GIRL_THUMBS = [
   '/girl-sync/celeste-gym-thumbs-up-20261231.webp',
@@ -431,7 +435,7 @@ export default function App() {
       sad: ['/girl-sync/celeste-gym-sad-20261231.webp'],
       urgent: ['/girl-sync/celeste-gym-urgent-20261231.webp', '/girl-sync/celeste-gym-urgent-2-20261231.webp'],
       excited: ['/girl-sync/celeste-gym-excited-20261231.webp', '/girl-sync/celeste-gym-excited-2-20261231.webp'],
-      clap: ['/girl-sync/celeste-gym-excited-20261231.webp'],
+      clap: ['/girl-sync/celeste-gym-clap-1-20270101.webp', '/girl-sync/celeste-gym-clap-2-20270101.webp', '/girl-sync/celeste-gym-clap-3-20270101.webp', '/girl-sync/celeste-gym-clap-4-20270101.webp'],
       // Standing boo-hoo (approved 2026-12-19, rated 8): kept as its own
       // mood entry; the mood logic above still only picks wave/sad/
       // urgent/clap, and the picture also rotates in GIRL_PICS.
@@ -512,6 +516,7 @@ export default function App() {
         { pics: pool.wave || [], lines: WELCOME_LINES.Martin.wave },
         { pics: GIRL_THUMBS, lines: ["Thumbs up, champ — let's have a big day!"] },
         { pics: pool.boohoo || [], lines: ["Don't keep a girl waiting, champ."] },
+        { pics: pool.clap || [], lines: WELCOME_LINES.Martin.clap },
         { pics: GIRL_PICS.filter(u => u.includes('motivation')), lines: MOTIVATION_LINES }
       ].filter(v => v.pics.length > 0);
       const count = (parseInt(localStorage.getItem('welcomeOpenCount') || '0', 10) || 0) + 1;

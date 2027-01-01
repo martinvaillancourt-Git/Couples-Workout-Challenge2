@@ -16,6 +16,10 @@ const GIRL_PICS = [
   '/girl-sync/celeste-gym-boohoo-2-20261231.webp',
   '/girl-sync/celeste-gym-excited-2-20261231.webp',
   '/girl-sync/celeste-gym-urgent-2-20261231.webp',
+  '/girl-sync/celeste-gym-clap-1-20270101.webp',
+  '/girl-sync/celeste-gym-clap-2-20270101.webp',
+  '/girl-sync/celeste-gym-clap-3-20270101.webp',
+  '/girl-sync/celeste-gym-clap-4-20270101.webp',
 ];
 
 const MARTIN_PICS = [
